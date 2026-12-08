@@ -123,8 +123,10 @@ bind("XF86AudioPrev", exec("playerctl previous"), "Media", "Previous Track")
 bind("XF86MonBrightnessUp", exec("brightnessctl s +5% && hyprosd show brightness"), "Media", "Brightness Up")
 bind("XF86MonBrightnessDown", exec("brightnessctl s 5%- && hyprosd show brightness"), "Media", "Brightness Down")
 
--- Lock Screen when lid closed
-bind("switch:on:Lid Switch", exec("hyprlock"), "System", "Lock when Lid closed", { locked = true })
+-- Lid switch: clamshell mode only. Sleep and lock on lid close are done by
+-- systemd-logind + hypridle (see hypridle.conf and system/etc/systemd/).
+bind("switch:on:Lid Switch", exec("$HOME/.dotfiles/scripts/lid.sh close"), "System", "Lid closed: panel off if docked", { locked = true })
+bind("switch:off:Lid Switch", exec("$HOME/.dotfiles/scripts/lid.sh open"), "System", "Lid opened: panel back on", { locked = true })
 
 -- Screenshot tool
 bind("PRINT", exec("hyprshot -m window -r - | swappy -f -"), "Screenshots", "Screenshot Window")

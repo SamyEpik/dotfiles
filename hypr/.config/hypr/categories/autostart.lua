@@ -10,6 +10,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("batsignal -w 20 -c 10 -d 5")
     hl.exec_cmd("FORCE_LIGHT=\"--force-light\" waypaper --restore")
     hl.exec_cmd("hyprosd daemon")
+    hl.exec_cmd("hypridle") -- idle management: dim, lock, screen off, sleep (hypridle.conf)
 
     -- load hyprpm plugins (hyprgrass, see touch.lua), then reload the config so
     -- the `if hl.plugin.hyprgrass` blocks run with the plugin present.

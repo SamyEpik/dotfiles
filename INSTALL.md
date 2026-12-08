@@ -53,7 +53,7 @@ AUR packages are marked in the comment above each command.
 
 ```bash
 # AUR: hyprosd-git
-yay -S --needed hyprland hyprpaper hyprlock hyprtoolkit hyprosd-git quickshell \
+yay -S --needed hyprland hyprpaper hyprlock hypridle hyprtoolkit hyprosd-git quickshell \
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk mate-polkit qt5-wayland qt6-wayland
 ```
 
@@ -118,6 +118,7 @@ These folders are **not** stow packages. Do not stow them:
 | `scripts/` | Scripts that keybinds and menus call. `hypr` links to it. |
 | `wallpapers/` | Wallpapers for waypaper. |
 | `hyprlogin/` | Login screen config. It goes to `/etc`, see [Login screen](#6-login-screen). |
+| `system/` | systemd config for lid close, sleep and hibernate. It goes to `/etc`, see [Lid, sleep and hibernate](#lid-sleep-and-hibernate). |
 | `BetterDiscord/` | Discord themes. Not part of the install. |
 | `waybar/` | The old bar. Quickshell replaced it, so it is not linked. |
 
@@ -264,6 +265,61 @@ hyprctl reload
 
 Hyprland loads the plugin at every start (see `categories/autostart.lua`).
 
+### Lid, sleep and hibernate
+
+The laptop works like a MacBook: close the lid and forget about it. You do not need to shut it down.
+
+| Event | On battery | On AC |
+| --- | --- | --- |
+| 2.5 min no input | Dim the screen, keyboard backlight off | Same |
+| 5 min no input | Lock the screen | Same |
+| 5.5 min no input | Screen off | Same |
+| 15 min no input | Sleep | Stay on (locked, screen off) |
+| Lid closed | Lock, then sleep | Same |
+| Lid closed, external monitor connected | Laptop panel off, keep working | Same |
+| 2 h in sleep | Hibernate: save RAM to disk, power off | Stay in sleep. The 2 h start when you unplug AC. |
+
+When a video plays (Firefox, mpv), the idle timers stop.
+After sleep, the lock screen comes back at once. After hibernate, enter the LUKS password first, then unlock the lock screen. All windows are still open.
+
+These parts make it work:
+
+| File | What it does |
+| --- | --- |
+| `hypr/.config/hypr/hypridle.conf` | Idle timeouts. Locks the screen before every sleep (`before_sleep_cmd`). |
+| `system/etc/systemd/logind.conf.d/lid.conf` | Lid close starts `suspend-then-hibernate`. Ignored when docked. |
+| `system/etc/systemd/sleep.conf.d/hibernate.conf` | Hibernate after 2 h of sleep, not on AC. |
+| `scripts/lid.sh` | Turns the laptop panel off and on when the lid moves while docked. |
+
+**1. Prepare hibernate.** Hibernate needs a swapfile at least as large as the RAM, and the kernel must know where it is.
+This example is for btrfs, with a `@swap` subvolume mounted at `/swap`:
+
+```bash
+sudo btrfs filesystem mkswapfile --size 32g --uuid clear /swap/swapfile
+echo '/swap/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab
+sudo swapon /swap/swapfile
+sudo btrfs inspect-internal map-swapfile -r /swap/swapfile   # prints the resume offset
+```
+
+Add `resume=/dev/mapper/cryptroot resume_offset=<offset>` to the kernel command line (for a UKI: `/etc/kernel/cmdline`).
+The `systemd` hook in `HOOKS` of `/etc/mkinitcpio.conf` does the resume. Then rebuild the initramfs with `sudo mkinitcpio -P`.
+
+**2. Install the systemd config.** The files go to `/etc`, so they are copied, not linked:
+
+```bash
+cd ~/.dotfiles/system
+sudo install -Dm644 etc/systemd/logind.conf.d/lid.conf        /etc/systemd/logind.conf.d/lid.conf
+sudo install -Dm644 etc/systemd/sleep.conf.d/hibernate.conf   /etc/systemd/sleep.conf.d/hibernate.conf
+sudo systemctl kill -s HUP systemd-logind
+```
+
+The `HUP` signal makes logind read the new config. It does not end your session. `sleep.conf.d` needs no reload.
+
+**3. Test it.** `systemctl hibernate` must power off the laptop and bring back all windows at the next start.
+
+> [!WARNING]
+> After a kernel update, reboot before you close the lid for a long time. Hibernate does not work while the running kernel is older than the installed one.
+
 ### Neovim
 
 Start `nvim` once and wait until [LazyVim](https://www.lazyvim.org/) has installed all plugins. Then restart it.
@@ -321,3 +377,11 @@ For more detail, set `debug_mode = true` in `/etc/hyprlogin/hyprlogin.conf`. hyp
 
 **The theme reload shows an error for a program you do not use**
 `post_theme_reload.sh` also themes Obsidian, Discord and Dark Reader. This guide does not install them. You can ignore errors for programs that are not installed.
+- [ ] Close the lid. The laptop sleeps. Open it. The lock screen shows.
+- [ ] `systemctl hibernate` powers off the laptop. After the next start, all windows are still open.
+
+**The laptop does not sleep when you close the lid**
+Look at `systemd-inhibit --list`: a program with the mode `block` can stop sleep. Also make sure that `/etc/systemd/logind.conf.d/lid.conf` exists, see [Lid, sleep and hibernate](#lid-sleep-and-hibernate).
+
+**Fingerprint unlock does not work after sleep**
+fprintd sometimes does not recover after sleep. Enter the password, or run `sudo systemctl restart fprintd`.
