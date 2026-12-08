@@ -273,6 +273,7 @@ The laptop works like a MacBook: close the lid and forget about it. You do not n
 | --- | --- | --- |
 | 2.5 min no input | Dim the screen, keyboard backlight off | Same |
 | 5 min no input | Lock the screen | Same |
+| 30 s no input while locked | Screen off | Same |
 | 5.5 min no input | Screen off | Same |
 | 15 min no input | Sleep | Stay on (locked, screen off) |
 | Lid closed | Lock, then sleep | Same |
@@ -359,6 +360,8 @@ Test these after the first login:
 - [ ] _SUPER + SHIFT + PRINT_ takes a region screenshot and opens it in swappy.
 - [ ] Volume keys change the volume and show the on-screen display.
 - [ ] _SUPER + SHIFT + L_ locks the screen.
+- [ ] Close the lid. The laptop sleeps. Open it. The lock screen shows.
+- [ ] `systemctl hibernate` powers off the laptop. After the next start, all windows are still open.
 
 ## 10. Troubleshooting
 
@@ -377,8 +380,6 @@ For more detail, set `debug_mode = true` in `/etc/hyprlogin/hyprlogin.conf`. hyp
 
 **The theme reload shows an error for a program you do not use**
 `post_theme_reload.sh` also themes Obsidian, Discord and Dark Reader. This guide does not install them. You can ignore errors for programs that are not installed.
-- [ ] Close the lid. The laptop sleeps. Open it. The lock screen shows.
-- [ ] `systemctl hibernate` powers off the laptop. After the next start, all windows are still open.
 
 **The laptop does not sleep when you close the lid**
 Look at `systemd-inhibit --list`: a program with the mode `block` can stop sleep. Also make sure that `/etc/systemd/logind.conf.d/lid.conf` exists, see [Lid, sleep and hibernate](#lid-sleep-and-hibernate).

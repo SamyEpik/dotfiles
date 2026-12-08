@@ -67,7 +67,7 @@ bind(mainMod .. " + E", exec("thunar"), "Programs", "File Manager")
 bind(mainMod .. " + R", exec("pkill wofi || wofi --show drun"), "Programs", "App Launcher")
 bind(mainMod .. " + B", exec("firefox"), "Programs", "Web Browser")
 bind(mainMod .. " + Q", exec("kitty"), "Programs", "Terminal")
-bind(mainMod .. " + SHIFT + L", exec("hyprlock"), "System", "Lock Screen")
+bind(mainMod .. " + SHIFT + L", exec("loginctl lock-session"), "System", "Lock Screen") -- hypridle runs hyprlock
 bind(mainMod .. " + V", exec("pkill wofi || cliphist list | wofi --dmenu --allow-images | cliphist decode | wl-copy"), "Programs", "Clipboard History")
 bind(mainMod .. " + A", exec("pkill wofi || " .. MENU .. " --menu"), "System", "System Menu")
 

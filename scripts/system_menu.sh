@@ -112,7 +112,7 @@ logout_options() {
     menu
     ;;
   1)
-    hyprlock
+    loginctl lock-session
     ;;
   2)
     systemctl poweroff
