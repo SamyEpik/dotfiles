@@ -103,6 +103,42 @@ end
 bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), "Workspaces", "Toggle Special Workspace")
 bind(mainMod .. " + ALT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Workspaces", "Move Window to Special Workspace")
 
+-- Claude scratchpad: a kitty window running Claude (Sonnet 5.5, medium effort) on
+-- special:claude. The flags only apply to this session; the default model is untouched.
+-- It uses --class floating, so it's recognised by its initial title instead (Claude
+-- renames the window, the initial title stays). The window rule in windowrules.lua
+-- puts that title on the workspace.
+-- Runs in ~/.local/share/claude-scratchpad, which is marked trusted in ~/.claude.json
+-- (trust for ~ itself is never saved, so it would ask every time).
+-- Its role (short answers, side assistant) is set in scripts/claude_scratchpad_prompt.md.
+-- Starts the session if it isn't running (e.g. after /exit), otherwise toggles it.
+local CLAUDE_TITLE = "claude-scratch"
+local CLAUDE_CMD   = "mkdir -p \"$HOME/.local/share/claude-scratchpad\" && kitty --class floating --title " .. CLAUDE_TITLE .. " --directory \"$HOME/.local/share/claude-scratchpad\" "
+    .. "zsh -ic 'exec claude --model claude-sonnet-5-5 --effort medium --append-system-prompt-file \"$HOME/.config/hypr/scripts/claude_scratchpad_prompt.md\"'"
+
+local function claude_scratchpad()
+    for _, w in ipairs(hl.get_windows()) do
+        if w.initial_title == CLAUDE_TITLE then
+            hl.dispatch(hl.dsp.workspace.toggle_special("claude"))
+            return
+        end
+    end
+    hl.dispatch(hl.dsp.exec_cmd(CLAUDE_CMD))
+end
+
+-- A new window lands on the hidden special workspace, so show it when it opens.
+hl.on("window.open", function(w)
+    if w == nil or w.initial_title ~= CLAUDE_TITLE then
+        return
+    end
+    local s = hl.get_active_special_workspace()
+    if s == nil or s.name ~= "special:claude" then
+        hl.dispatch(hl.dsp.workspace.toggle_special("claude"))
+    end
+end)
+
+bind(mainMod .. " + D", claude_scratchpad, "Programs", "Claude Scratchpad (Sonnet, medium)")
+
 -- Scroll through existing workspaces with mainMod + scroll
 bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), "Workspaces", "Next Workspace")
 bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), "Workspaces", "Previous Workspace")

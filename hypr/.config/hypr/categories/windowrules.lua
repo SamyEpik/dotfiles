@@ -45,6 +45,14 @@ hl.window_rule({
     size    = FLOAT_SIZE,
 })
 
+-- Claude scratchpad (SUPER + D, see keybinds.lua)
+hl.window_rule({
+    name      = "claude-scratchpad",
+    match     = { initial_title = "^(claude-scratch)$" },
+    opacity   = OPACITY,
+    workspace = "special:claude",
+})
+
 -- sets programs with --class floating to floating
 hl.window_rule({
     name   = "float-class-floating",
