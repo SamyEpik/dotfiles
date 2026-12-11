@@ -13,4 +13,11 @@ for _ in $(seq 30); do
   sleep 0.1
 done
 
-hyprctl dispatch "hl.dsp.exec_cmd(\"$QS_ENV qs\")" >/dev/null
+# Shells in a tmux server that was started outside Hyprland have no
+# HYPRLAND_INSTANCE_SIGNATURE. Then use the first running instance (-i 0).
+HYPRCTL=(hyprctl)
+[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] && HYPRCTL+=(-i 0)
+
+# Show errors: before, a failed dispatch was silent and the bar stayed off.
+"${HYPRCTL[@]}" dispatch "hl.dsp.exec_cmd(\"$QS_ENV qs\")" >/dev/null \
+  || echo "reload_bar: could not start the bar via hyprctl" >&2
