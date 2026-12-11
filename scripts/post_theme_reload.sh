@@ -138,6 +138,7 @@ reload_darkreader() {
     case $mode_index in
     0)
       pkill -f firefox
+      sleep 1
       reload_darkreader
       ;;
     1)
