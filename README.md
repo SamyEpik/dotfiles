@@ -8,7 +8,7 @@ Dotfiles for my Arch Linux Hyprland rice
 - Shell: zsh 5.9
 - WM: Hyprland (Lua config)
 - Bar: Quickshell
-- Terminal: kitty
+- Terminal: kitty + tmux (prefix Ctrl+a)
 - Login: hyprlogin (greetd)
 
 ## Key Features
