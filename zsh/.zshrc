@@ -113,6 +113,7 @@ alias neofetch='fastfetch'
 alias mt='tt -t 15 -notheme -words 200en'
 alias please='sudo $(fc -ln -1)'
 alias hc='fc -l -n 1 | fzf --tac --no-sort | tr -d "\n" | wl-copy'
+alias t='tmux new -A -s main'      # attach to (or create) the main tmux session
 
 ## [Completion]
 ## Completion scripts setup. Remove the following line to uninstall
@@ -120,7 +121,14 @@ alias hc='fc -l -n 1 | fzf --tac --no-sort | tr -d "\n" | wl-copy'
 ## [/Completion]
 
 # Keymap
-bindkey -v 
+bindkey -v
+
+# Stash the current command line; it comes back after the next command runs
+bindkey -M viins '^q' push-line-or-edit
+bindkey -M vicmd 'q'  push-line-or-edit
+
+# Make Esc switch to normal mode in 10ms instead of 400ms
+export KEYTIMEOUT=1
 
 export PATH="$HOME/.local/bin:$PATH"
 
