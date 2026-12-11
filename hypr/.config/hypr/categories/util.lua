@@ -10,7 +10,7 @@ function M.float_and_center()
         return
     end
 
-    hl.dispatch(hl.dsp.window.float({ action = "set" }))
+    hl.dispatch(hl.dsp.window.float({ action = "enable" }))
 
     local m = w.monitor or hl.get_active_monitor()
     if m ~= nil then

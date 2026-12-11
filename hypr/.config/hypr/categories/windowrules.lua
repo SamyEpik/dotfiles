@@ -92,7 +92,7 @@ local function float_bitwarden(w)
         return
     end
 
-    hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+    hl.dispatch(hl.dsp.window.float({ action = "enable", window = w }))
     hl.dispatch(hl.dsp.window.resize({ x = FLOAT_SIZE[1], y = FLOAT_SIZE[2], window = w }))
     hl.dispatch(hl.dsp.window.center({ window = w }))
 end

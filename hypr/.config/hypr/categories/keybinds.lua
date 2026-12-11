@@ -154,6 +154,7 @@ bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_SOURCE@ toggle"), "Media"
 bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && hyprosd show volume"), "Media", "Mute/Unmute")
 bind("XF86AudioNext", exec("playerctl next"), "Media", "Next Track")
 bind("XF86AudioPrev", exec("playerctl previous"), "Media", "Previous Track")
+bind("XF86AudioPlay", exec("playerctl play-pause"), "Media", "Play/Pause", { locked = true })
 
 -- Screen brightness
 bind("XF86MonBrightnessUp", exec("brightnessctl s +5% && hyprosd show brightness"), "Media", "Brightness Up")
