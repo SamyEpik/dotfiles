@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "dbus-run-session start-hyprland -- --config /etc/hyprlogin/hyprland-greeter.lua"
+user = "greeter"
