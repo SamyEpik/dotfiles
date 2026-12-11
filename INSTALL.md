@@ -272,10 +272,9 @@ The laptop works like a MacBook: close the lid and forget about it. You do not n
 | Event | On battery | On AC |
 | --- | --- | --- |
 | 2.5 min no input | Dim the screen, keyboard backlight off | Same |
-| 5 min no input | Lock the screen | Same |
+| 5 min no input | Lock the screen, then sleep | Lock the screen |
 | 30 s no input while locked | Screen off | Same |
-| 5.5 min no input | Screen off | Same |
-| 15 min no input | Sleep | Stay on (locked, screen off) |
+| 5.5 min no input | (already in sleep) | Screen off, stay on |
 | Lid closed | Lock, then sleep | Same |
 | Lid closed, external monitor connected | Laptop panel off, keep working | Same |
 | 2 h in sleep | Hibernate: save RAM to disk, power off | Stay in sleep. The 2 h start when you unplug AC. |
